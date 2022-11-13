@@ -32,9 +32,9 @@
         -   <a href="#predict-outcome-in-holdout-test-dataset"
             id="toc-predict-outcome-in-holdout-test-dataset">Predict Outcome in
             Holdout Test Dataset</a>
-        -   <a href="#evaluate-performance-on-holout-test-dataset"
-            id="toc-evaluate-performance-on-holout-test-dataset">Evaluate
-            Performance on Holout Test Dataset</a>
+        -   <a href="#evaluate-performance-on-holdout-test-dataset"
+            id="toc-evaluate-performance-on-holdout-test-dataset">Evaluate
+            Performance on Holdout Test Dataset</a>
 
 ``` r
 library(mlexperiments)
@@ -519,7 +519,7 @@ preds_glm <- mlexperiments::predictions(
 )
 ```
 
-### Evaluate Performance on Holout Test Dataset
+### Evaluate Performance on Holdout Test Dataset
 
 ``` r
 perf_rpart <- mlexperiments::performance(
