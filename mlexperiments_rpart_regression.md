@@ -1,40 +1,25 @@
--   <a href="#preprocessing" id="toc-preprocessing">Preprocessing</a>
-    -   <a href="#import-and-prepare-data"
-        id="toc-import-and-prepare-data">Import and Prepare Data</a>
-    -   <a href="#general-configurarions"
-        id="toc-general-configurarions">General Configurarions</a>
-    -   <a href="#generate-training--and-test-data"
-        id="toc-generate-training--and-test-data">Generate Training- and Test
-        Data</a>
-    -   <a href="#generate-training-data-folds"
-        id="toc-generate-training-data-folds">Generate Training Data Folds</a>
--   <a href="#experiments" id="toc-experiments">Experiments</a>
-    -   <a href="#prepare-experiments" id="toc-prepare-experiments">Prepare
-        Experiments</a>
-    -   <a href="#hyperparameter-tuning"
-        id="toc-hyperparameter-tuning">Hyperparameter Tuning</a>
-        -   <a href="#grid-search" id="toc-grid-search">Grid Search</a>
-        -   <a href="#bayesian-optimization" id="toc-bayesian-optimization">Bayesian
-            Optimization</a>
-    -   <a href="#k-fold-cross-validation"
-        id="toc-k-fold-cross-validation">k-Fold Cross Validation</a>
-    -   <a href="#nested-cross-validation"
-        id="toc-nested-cross-validation">Nested Cross Validation</a>
-        -   <a href="#inner-grid-search" id="toc-inner-grid-search">Inner Grid
-            Search</a>
-        -   <a href="#inner-bayesian-optimization"
-            id="toc-inner-bayesian-optimization">Inner Bayesian Optimization</a>
-    -   <a href="#comparison-with-linear-regression"
-        id="toc-comparison-with-linear-regression">Comparison with Linear
-        Regression</a>
-        -   <a href="#test-fold-equality" id="toc-test-fold-equality">Test Fold
-            Equality</a>
-        -   <a href="#predict-outcome-in-holdout-test-dataset"
-            id="toc-predict-outcome-in-holdout-test-dataset">Predict Outcome in
-            Holdout Test Dataset</a>
-        -   <a href="#evaluate-performance-on-holdout-test-dataset"
-            id="toc-evaluate-performance-on-holdout-test-dataset">Evaluate
-            Performance on Holdout Test Dataset</a>
+- [Preprocessing](#preprocessing)
+  - [Import and Prepare Data](#import-and-prepare-data)
+  - [General Configurarions](#general-configurarions)
+  - [Generate Training- and Test
+    Data](#generate-training--and-test-data)
+  - [Generate Training Data Folds](#generate-training-data-folds)
+- [Experiments](#experiments)
+  - [Prepare Experiments](#prepare-experiments)
+  - [Hyperparameter Tuning](#hyperparameter-tuning)
+    - [Grid Search](#grid-search)
+    - [Bayesian Optimization](#bayesian-optimization)
+  - [k-Fold Cross Validation](#k-fold-cross-validation)
+  - [Nested Cross Validation](#nested-cross-validation)
+    - [Inner Grid Search](#inner-grid-search)
+    - [Inner Bayesian Optimization](#inner-bayesian-optimization)
+  - [Comparison with Linear
+    Regression](#comparison-with-linear-regression)
+    - [Test Fold Equality](#test-fold-equality)
+    - [Predict Outcome in Holdout Test
+      Dataset](#predict-outcome-in-holdout-test-dataset)
+    - [Evaluate Performance on Holdout Test
+      Dataset](#evaluate-performance-on-holdout-test-dataset)
 
 ``` r
 library(mlexperiments)
@@ -57,6 +42,7 @@ dataset <- BostonHousing |>
 
 feature_cols <- colnames(dataset)[1:13]
 target_col <- "medv"
+cat_vars <- "chas"
 ```
 
 ## General Configurarions
@@ -90,15 +76,13 @@ data_split <- splitTools::partition(
   seed = seed
 )
 
-train_x <- model.matrix(
-  ~ -1 + .,
+train_x <- data.matrix(
   dataset[data_split$train, .SD, .SDcols = feature_cols]
 )
 train_y <- dataset[data_split$train, get(target_col)]
 
 
-test_x <- model.matrix(
-  ~ -1 + .,
+test_x <- data.matrix(
   dataset[data_split$test, .SD, .SDcols = feature_cols]
 )
 test_y <- dataset[data_split$test, get(target_col)]
@@ -175,7 +159,8 @@ tuner$split_type <- "stratified"
 
 tuner$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 tuner_results_grid <- tuner$execute(k = 3)
@@ -190,20 +175,18 @@ tuner_results_grid <- tuner$execute(k = 3)
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=====================================================>------------------------------------] 6/10 ( 60%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [==============================================================>---------------------------] 7/10 ( 70%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=======================================================================>------------------] 8/10 ( 80%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
+#> Parameter settings [=====================================================================================>----------] 9/10 ( 90%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
+#> Parameter settings [===============================================================================================] 10/10 (100%)                                                                                                                                  
 #>  Regression: using 'mean squared error' as optimization metric.
+
 head(tuner_results_grid)
 #>    setting_id metric_optim_mean minsplit   cp maxdepth method
 #> 1:          1          26.14038        2 0.07       22  anova
@@ -234,27 +217,22 @@ tuner$split_type <- "stratified"
 
 tuner$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 tuner_results_bayesian <- tuner$execute(k = 3)
 #> 
 #> Registering parallel backend using 4 cores.
+
 head(tuner_results_bayesian)
-#>    Epoch setting_id minsplit   cp maxdepth gpUtility acqOptimum inBounds Elapsed     Score metric_optim_mean errorMessage
-#> 1:     0          1        2 0.07       22        NA      FALSE     TRUE   0.081 -26.14038          26.14038           NA
-#> 2:     0          2       32 0.02       27        NA      FALSE     TRUE   0.080 -26.14038          26.14038           NA
-#> 3:     0          3       72 0.10        7        NA      FALSE     TRUE   0.079 -26.14038          26.14038           NA
-#> 4:     0          4       32 0.09       27        NA      FALSE     TRUE   0.080 -26.14038          26.14038           NA
-#> 5:     0          5       52 0.02       12        NA      FALSE     TRUE   0.043 -26.14038          26.14038           NA
-#> 6:     0          6        2 0.04        7        NA      FALSE     TRUE   0.042 -26.14038          26.14038           NA
-#>    method
-#> 1:  anova
-#> 2:  anova
-#> 3:  anova
-#> 4:  anova
-#> 5:  anova
-#> 6:  anova
+#>    Epoch setting_id minsplit   cp maxdepth gpUtility acqOptimum inBounds Elapsed     Score metric_optim_mean errorMessage method
+#> 1:     0          1        2 0.07       22        NA      FALSE     TRUE   0.049 -26.14038          26.14038           NA  anova
+#> 2:     0          2       32 0.02       27        NA      FALSE     TRUE   0.049 -26.14038          26.14038           NA  anova
+#> 3:     0          3       72 0.10        7        NA      FALSE     TRUE   0.049 -26.14038          26.14038           NA  anova
+#> 4:     0          4       32 0.09       27        NA      FALSE     TRUE   0.049 -26.14038          26.14038           NA  anova
+#> 5:     0          5       52 0.02       12        NA      FALSE     TRUE   0.027 -26.14038          26.14038           NA  anova
+#> 6:     0          6        2 0.04        7        NA      FALSE     TRUE   0.027 -26.14038          26.14038           NA  anova
 ```
 
 ## k-Fold Cross Validation
@@ -276,7 +254,8 @@ validator$return_models <- return_models
 
 validator$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 validator_results <- validator$execute()
@@ -286,6 +265,7 @@ validator_results <- validator$execute()
 #> CV fold: Fold2
 #> 
 #> CV fold: Fold3
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1    29.20022        2 0.07       22  anova
@@ -318,7 +298,8 @@ validator$return_models <- return_models
 
 validator$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 validator_results <- validator$execute()
@@ -339,17 +320,16 @@ validator_results <- validator$execute()
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=======================================================================>------------------] 8/10 ( 80%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
+#> Parameter settings [=====================================================================================>----------] 9/10 ( 90%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
+#> Parameter settings [===============================================================================================] 10/10 (100%)                                                                                                                                  
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [====================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
@@ -365,18 +345,16 @@ validator_results <- validator$execute()
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=======================================================================>------------------] 8/10 ( 80%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
+#> Parameter settings [===============================================================================================] 10/10 (100%)                                                                                                                                  
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [========================================================================================================] 3/3 (100%)
+#>                                                                                                                                   
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
@@ -391,14 +369,14 @@ validator_results <- validator$execute()
 #> 
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=======================================================================>------------------] 8/10 ( 80%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
+#> Parameter settings [=====================================================================================>----------] 9/10 ( 90%)
 #>  Regression: using 'mean squared error' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
+#> Parameter settings [===============================================================================================] 10/10 (100%)                                                                                                                                  
 #>  Regression: using 'mean squared error' as optimization metric.
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1    29.20022        2 0.07       22  anova
@@ -433,7 +411,8 @@ validator$return_models <- TRUE
 
 validator$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 validator_results <- validator$execute()
@@ -443,14 +422,15 @@ validator_results <- validator$execute()
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [====================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [========================================================================================================] 3/3 (100%)
+#>                                                                                                                                   
 #> Registering parallel backend using 4 cores.
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1    29.20022        2 0.07       22  anova
@@ -478,25 +458,21 @@ validator_lm$return_models <- TRUE
 
 validator_lm$set_data(
   x = train_x,
-  y = train_y
+  y = train_y,
+  cat_vars = cat_vars
 )
 
 validator_lm_results <- validator_lm$execute()
 #> 
 #> CV fold: Fold1
 #> Parameter 'ncores' is ignored for learner 'LearnerLm'.
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
 #> 
 #> CV fold: Fold2
 #> Parameter 'ncores' is ignored for learner 'LearnerLm'.
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
 #> 
 #> CV fold: Fold3
 #> Parameter 'ncores' is ignored for learner 'LearnerLm'.
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
+
 head(validator_lm_results)
 #>     fold performance
 #> 1: Fold1    35.49058
@@ -528,12 +504,6 @@ preds_lm <- mlexperiments::predictions(
   object = validator_lm,
   newdata = test_x
 )
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
-#> Warning in (function (object, newdata, se.fit = FALSE, scale = NULL, df = Inf, : prediction from a rank-deficient fit may be
-#> misleading
 ```
 
 ### Evaluate Performance on Holdout Test Dataset
@@ -563,13 +533,19 @@ final_results <- rbind(
 ```
 
 ``` r
-ggpubr::ggdotchart(
+p <- ggpubr::ggdotchart(
   data = final_results,
   x = "algorithm",
   y = "mse",
   color = "model",
   rotate = TRUE
 )
+p
 ```
 
-![](mlexperiments_rpart_regression_files/figure-gfm/unnamed-chunk-17-1.png)<!-- -->
+<figure>
+<img
+src="https://raw.githubusercontent.com/kapsner/mlexperiments/main/vignettes/rpart_chart_reg.png"
+alt="Model Comparison" />
+<figcaption aria-hidden="true">Model Comparison</figcaption>
+</figure>

@@ -1,48 +1,37 @@
--   <a href="#general-overview" id="toc-general-overview">General
-    Overview</a>
--   <a href="#steps-to-prepare-an-algorithm-for-use-with-mlexperiments"
-    id="toc-steps-to-prepare-an-algorithm-for-use-with-mlexperiments">Steps
-    to Prepare an Algorithm for Use with <code>mlexperiments</code></a>
-    -   <a href="#the-fit-method" id="toc-the-fit-method">The <code>fit</code>
-        Method</a>
-    -   <a href="#the-predict-method" id="toc-the-predict-method">The
-        <code>predict</code> Method</a>
-    -   <a href="#the-cross_validation-method"
-        id="toc-the-cross_validation-method">The <code>cross_validation</code>
-        Method</a>
-    -   <a href="#the-bayesian_scoring_function-method"
-        id="toc-the-bayesian_scoring_function-method">The
-        <code>bayesian_scoring_function</code> Method</a>
-    -   <a href="#finally-create-an-r6-class-for-the-learner"
-        id="toc-finally-create-an-r6-class-for-the-learner">Finally, Create an
-        R6 Class for the Learner</a>
--   <a href="#examples" id="toc-examples">Examples</a>
-    -   <a href="#preparations" id="toc-preparations">Preparations</a>
-    -   <a href="#hyperparameter-tuning"
-        id="toc-hyperparameter-tuning">Hyperparameter Tuning</a>
-    -   <a href="#cross-validation"
-        id="toc-cross-validation">Cross-Validation</a>
-    -   <a href="#nested-cross-validation"
-        id="toc-nested-cross-validation">Nested Cross-Validation</a>
+- [General Overview](#general-overview)
+- [Steps to Prepare an Algorithm for Use with
+  `mlexperiments`](#steps-to-prepare-an-algorithm-for-use-with-mlexperiments)
+  - [The `fit` Method](#the-fit-method)
+  - [The `predict` Method](#the-predict-method)
+  - [The `cross_validation` Method](#the-cross_validation-method)
+  - [The `bayesian_scoring_function`
+    Method](#the-bayesian_scoring_function-method)
+  - [Finally, Create an R6 Class for the
+    Learner](#finally-create-an-r6-class-for-the-learner)
+- [Examples](#examples)
+  - [Preparations](#preparations)
+  - [Hyperparameter Tuning](#hyperparameter-tuning)
+  - [Cross-Validation](#cross-validation)
+  - [Nested Cross-Validation](#nested-cross-validation)
 
 The goal of the package `mlexperiments` is to provide an extensible
 framework for reproducible machine learning experiments, namely:
 
--   Hyperparameter tuning: with the R6 class
-    `mlexperiments::MLTuneParameters`, to optimize the hyperparameters
-    in a k-fold cross-validation with one of the two strategies
-    -   Grid search
-    -   Bayesian optimization (using the
-        [`ParBayesianOptimization`](https://github.com/AnotherSamWilson/ParBayesianOptimization)
-        R package)
--   K-fold Cross-validation (CV): with the R6 class
-    `mlexperiments::MLCrossValidation`, to validate one hyperparameter
-    setting
--   Nested k-fold cross validation: with the R6 class
-    `mlexperiments::MLNestedCV`, which basically combines the two
-    experiments above to perform a hyperparameter optimization on an
-    inner CV loop, and to validate the best hyperparameter setting on an
-    outer CV loop
+- Hyperparameter tuning: with the R6 class
+  `mlexperiments::MLTuneParameters`, to optimize the hyperparameters in
+  a k-fold cross-validation with one of the two strategies
+  - Grid search
+  - Bayesian optimization (using the
+    [`ParBayesianOptimization`](https://github.com/AnotherSamWilson/ParBayesianOptimization)
+    R package)
+- K-fold Cross-validation (CV): with the R6 class
+  `mlexperiments::MLCrossValidation`, to validate one hyperparameter
+  setting
+- Nested k-fold cross validation: with the R6 class
+  `mlexperiments::MLNestedCV`, which basically combines the two
+  experiments above to perform a hyperparameter optimization on an inner
+  CV loop, and to validate the best hyperparameter setting on an outer
+  CV loop
 
 The package provides a minimal shell for these experiments, and - with
 few adjustments - users can prepare different learner algorithms so that
@@ -55,24 +44,24 @@ new learner.
 
 In general, the learner class exposes 4 methods that can be defined:
 
--   `$fit` A wrapper around the private function `fun_fit`, which needs
-    to be defined for every learner. The return value of this function
-    is the fitted model.
--   `$predict` A wrapper around the private function `fun_predict`,
-    which needs to be defined for every learner. The function must
-    accept the three arguments `model`, `newdata`, and `ncores` and is a
-    wrapper around the respective learner’s predict-function. In order
-    to allow the passing of further arguments, the ellipsis (`...`) can
-    be used. The function should return the prediction results.
--   `$cross_validation` A wrapper around the private function
-    `fun_optim_cv`, which needs to be defined when hyperparameters
-    should be optimized with a grid search (required for use with
-    `mlexperiments::MLTuneParameters`, and `mlexperiments::MLNestedCV`).
--   `$bayesian_scoring_function` A wrapper around the private function
-    `fun_bayesian_scoring_function`, which needs to be defined when
-    hyperparameters should be optimized with a Bayesian process
-    (required for use with `mlexperiments::MLTuneParameters`, and
-    `mlexperiments::MLNestedCV`).
+- `$fit` A wrapper around the private function `fun_fit`, which needs to
+  be defined for every learner. The return value of this function is the
+  fitted model.
+- `$predict` A wrapper around the private function `fun_predict`, which
+  needs to be defined for every learner. The function must accept the
+  three arguments `model`, `newdata`, and `ncores` and is a wrapper
+  around the respective learner’s predict-function. In order to allow
+  the passing of further arguments, the ellipsis (`...`) can be used.
+  The function should return the prediction results.
+- `$cross_validation` A wrapper around the private function
+  `fun_optim_cv`, which needs to be defined when hyperparameters should
+  be optimized with a grid search (required for use with
+  `mlexperiments::MLTuneParameters`, and `mlexperiments::MLNestedCV`).
+- `$bayesian_scoring_function` A wrapper around the private function
+  `fun_bayesian_scoring_function`, which needs to be defined when
+  hyperparameters should be optimized with a Bayesian process (required
+  for use with `mlexperiments::MLTuneParameters`, and
+  `mlexperiments::MLNestedCV`).
 
 In the following, we will go through the steps to prepare the algorithm
 ‘`class::knn()`’ to be used with `mlexperiments` (the same code is also
@@ -253,10 +242,10 @@ knn_bsF <- function(...) { # nolint
 ```
 
 More details on the package
-[`ParBayesianOptimization`](https://CRAN.R-project.org/package=ParBayesianOptimization)
+[`ParBayesianOptimization`](https://cran.r-project.org/package=ParBayesianOptimization)
 and on how to define the Bayesian scoring function can be found in its
 [package
-vignette](https://CRAN.R-project.org/package=ParBayesianOptimization/vignettes/tuningHyperparameters.html#practical-example).
+vignette](https://cran.r-project.org/package=ParBayesianOptimization/vignettes/tuningHyperparameters.html#practical-example).
 
 For the parallelization of the Bayesian process, all required functions
 must be exported to the cluster. To facilitate this, a simple wrapper
@@ -286,7 +275,7 @@ The placeholders are:
 | `private$fun_fit`                       | function | A function to fit a model of the respective algorithm. The function must return the fitted model.                                                                                                                                                                                                                                                                                                             |
 | `private$fun_predict`                   | function | A function to predict the outcome in new data. The returned value of the `predict` method should be a vector with the predictions.                                                                                                                                                                                                                                                                            |
 | `private$fun_optim_cv`                  | function | A function to perform a k-fold cross-validation for one hyperparameter setting. The function must return a named list with at least one item called `metric_optim_mean`, which contains the cross validated error metric.                                                                                                                                                                                     |
-| `private$fun_bayesian_scoring_function` | function | A function that is defined according to the requirements of the [`ParBayesianOptimization`](https://cran.r-project.org/web/packages/ParBayesianOptimization/index.html) R package. It must return a named list that contains the optimization metric as the item `Score`.                                                                                                                                     |
+| `private$fun_bayesian_scoring_function` | function | A function that is defined according to the requirements of the [`ParBayesianOptimization`](https://cran.r-project.org/package=ParBayesianOptimization) R package. It must return a named list that contains the optimization metric as the item `Score`.                                                                                                                                                     |
 | `self$environment`                      | field    | The environment, where to search for the objects that need to be exported to a parallel cluster (required for Bayesian optimization). When the R6 learner is part of an R package, you can write the name of the R package here. Otherwise, `-1L` (the global environment) might be suitable as long as all objects that are defined in the field `cluster_export` are available from the global environment. |
 | `self$cluster_export`                   | field    | A character vector with the names of objects that need to be exported to each node of a parallel cluster when performing a Bayesian optimization.                                                                                                                                                                                                                                                             |
 
@@ -440,14 +429,15 @@ knn_tune_bayesian$set_data(
 results <- knn_tune_bayesian$execute(k = 3)
 #> 
 #> Registering parallel backend using 4 cores.
+
 head(results)
 #>    Epoch setting_id  k gpUtility acqOptimum inBounds Elapsed      Score metric_optim_mean errorMessage l
-#> 1:     0          1  4        NA      FALSE     TRUE   3.961 -0.2247332         0.2247332           NA 0
-#> 2:     0          2 12        NA      FALSE     TRUE   3.998 -0.1600753         0.1600753           NA 0
-#> 3:     0          3 20        NA      FALSE     TRUE   3.997 -0.1381042         0.1381042           NA 0
-#> 4:     0          4 28        NA      FALSE     TRUE   4.116 -0.1403013         0.1403013           NA 0
-#> 5:     0          5 36        NA      FALSE     TRUE   3.843 -0.1315129         0.1315129           NA 0
-#> 6:     0          6 44        NA      FALSE     TRUE   3.866 -0.1258632         0.1258632           NA 0
+#> 1:     0          1  4        NA      FALSE     TRUE   2.153 -0.2247332         0.2247332           NA 0
+#> 2:     0          2 12        NA      FALSE     TRUE   2.274 -0.1600753         0.1600753           NA 0
+#> 3:     0          3 20        NA      FALSE     TRUE   2.006 -0.1381042         0.1381042           NA 0
+#> 4:     0          4 28        NA      FALSE     TRUE   2.329 -0.1403013         0.1403013           NA 0
+#> 5:     0          5 36        NA      FALSE     TRUE   2.109 -0.1315129         0.1315129           NA 0
+#> 6:     0          6 44        NA      FALSE     TRUE   2.166 -0.1258632         0.1258632           NA 0
 ```
 
 #### Grid Search
@@ -474,14 +464,15 @@ knn_tune_grid$set_data(
 
 results <- knn_tune_grid$execute(k = 3)
 #> 
-#> Parameter settings [===================>-----------------------------------------------------------------------] 2/9 ( 22%)
-#> Parameter settings [=============================>-------------------------------------------------------------] 3/9 ( 33%)
-#> Parameter settings [=======================================>---------------------------------------------------] 4/9 ( 44%)
-#> Parameter settings [==================================================>----------------------------------------] 5/9 ( 56%)
-#> Parameter settings [============================================================>------------------------------] 6/9 ( 67%)
-#> Parameter settings [======================================================================>--------------------] 7/9 ( 78%)
-#> Parameter settings [================================================================================>----------] 8/9 ( 89%)
-#> Parameter settings [===========================================================================================] 9/9 (100%)                                                                                                                            
+#> Parameter settings [=====================>---------------------------------------------------------------------------] 2/9 ( 22%)
+#> Parameter settings [===============================>-----------------------------------------------------------------] 3/9 ( 33%)
+#> Parameter settings [==========================================>------------------------------------------------------] 4/9 ( 44%)
+#> Parameter settings [=====================================================>-------------------------------------------] 5/9 ( 56%)
+#> Parameter settings [================================================================>--------------------------------] 6/9 ( 67%)
+#> Parameter settings [==========================================================================>----------------------] 7/9 ( 78%)
+#> Parameter settings [=====================================================================================>-----------] 8/9 ( 89%)
+#> Parameter settings [=================================================================================================] 9/9 (100%)                                                                                                                                  
+
 head(results)
 #>    setting_id metric_optim_mean  k l
 #> 1:          1         0.2187696  4 0
@@ -553,11 +544,12 @@ results <- knn_cv$execute()
 #> CV fold: Fold1
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [====================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [========================================================================================================] 3/3 (100%)
+#>                                                                                                                                   
+
 head(results)
 #>     fold performance  k l
 #> 1: Fold1   0.8912781 68 0
@@ -613,14 +605,15 @@ results <- knn_cv_nested_bayesian$execute()
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [====================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [========================================================================================================] 3/3 (100%)
+#>                                                                                                                                   
 #> Registering parallel backend using 4 cores.
+
 head(results)
 #>     fold performance  k l
 #> 1: Fold1   0.8912781 68 0
@@ -656,36 +649,37 @@ results <- knn_cv_nested_grid$execute()
 #> 
 #> CV fold: Fold1
 #> 
-#> Parameter settings [===================>-----------------------------------------------------------------------] 2/9 ( 22%)
-#> Parameter settings [=============================>-------------------------------------------------------------] 3/9 ( 33%)
-#> Parameter settings [=======================================>---------------------------------------------------] 4/9 ( 44%)
-#> Parameter settings [==================================================>----------------------------------------] 5/9 ( 56%)
-#> Parameter settings [============================================================>------------------------------] 6/9 ( 67%)
-#> Parameter settings [======================================================================>--------------------] 7/9 ( 78%)
-#> Parameter settings [================================================================================>----------] 8/9 ( 89%)
-#> Parameter settings [===========================================================================================] 9/9 (100%)                                                                                                                            
+#> Parameter settings [=====================>---------------------------------------------------------------------------] 2/9 ( 22%)
+#> Parameter settings [===============================>-----------------------------------------------------------------] 3/9 ( 33%)
+#> Parameter settings [==========================================>------------------------------------------------------] 4/9 ( 44%)
+#> Parameter settings [=====================================================>-------------------------------------------] 5/9 ( 56%)
+#> Parameter settings [================================================================>--------------------------------] 6/9 ( 67%)
+#> Parameter settings [==========================================================================>----------------------] 7/9 ( 78%)
+#> Parameter settings [=====================================================================================>-----------] 8/9 ( 89%)
+#> Parameter settings [=================================================================================================] 9/9 (100%)                                                                                                                                  
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [====================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
-#> Parameter settings [===================>-----------------------------------------------------------------------] 2/9 ( 22%)
-#> Parameter settings [=============================>-------------------------------------------------------------] 3/9 ( 33%)
-#> Parameter settings [=======================================>---------------------------------------------------] 4/9 ( 44%)
-#> Parameter settings [==================================================>----------------------------------------] 5/9 ( 56%)
-#> Parameter settings [============================================================>------------------------------] 6/9 ( 67%)
-#> Parameter settings [======================================================================>--------------------] 7/9 ( 78%)
-#> Parameter settings [================================================================================>----------] 8/9 ( 89%)
-#> Parameter settings [===========================================================================================] 9/9 (100%)                                                                                                                            
+#> Parameter settings [=====================>---------------------------------------------------------------------------] 2/9 ( 22%)
+#> Parameter settings [===============================>-----------------------------------------------------------------] 3/9 ( 33%)
+#> Parameter settings [==========================================>------------------------------------------------------] 4/9 ( 44%)
+#> Parameter settings [=====================================================>-------------------------------------------] 5/9 ( 56%)
+#> Parameter settings [================================================================>--------------------------------] 6/9 ( 67%)
+#> Parameter settings [==========================================================================>----------------------] 7/9 ( 78%)
+#> Parameter settings [=====================================================================================>-----------] 8/9 ( 89%)
+#> Parameter settings [=================================================================================================] 9/9 (100%)                                                                                                                                  
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
-#> Parameter settings [===================>-----------------------------------------------------------------------] 2/9 ( 22%)
-#> Parameter settings [=============================>-------------------------------------------------------------] 3/9 ( 33%)
-#> Parameter settings [=======================================>---------------------------------------------------] 4/9 ( 44%)
-#> Parameter settings [==================================================>----------------------------------------] 5/9 ( 56%)
-#> Parameter settings [============================================================>------------------------------] 6/9 ( 67%)
-#> Parameter settings [======================================================================>--------------------] 7/9 ( 78%)
-#> Parameter settings [================================================================================>----------] 8/9 ( 89%)
-#> Parameter settings [===========================================================================================] 9/9 (100%)                                                                                                                            
+#> CV progress [========================================================================================================] 3/3 (100%)
+#>                                                                                                                                   
+#> Parameter settings [=====================>---------------------------------------------------------------------------] 2/9 ( 22%)
+#> Parameter settings [===============================>-----------------------------------------------------------------] 3/9 ( 33%)
+#> Parameter settings [==========================================>------------------------------------------------------] 4/9 ( 44%)
+#> Parameter settings [=====================================================>-------------------------------------------] 5/9 ( 56%)
+#> Parameter settings [================================================================>--------------------------------] 6/9 ( 67%)
+#> Parameter settings [==========================================================================>----------------------] 7/9 ( 78%)
+#> Parameter settings [=====================================================================================>-----------] 8/9 ( 89%)
+#> Parameter settings [=================================================================================================] 9/9 (100%)                                                                                                                                  
+
 head(results)
 #>     fold performance  k l
 #> 1: Fold1   0.8959736 52 0

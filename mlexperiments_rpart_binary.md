@@ -1,40 +1,25 @@
--   <a href="#preprocessing" id="toc-preprocessing">Preprocessing</a>
-    -   <a href="#import-and-prepare-data"
-        id="toc-import-and-prepare-data">Import and Prepare Data</a>
-    -   <a href="#general-configurarions"
-        id="toc-general-configurarions">General Configurarions</a>
-    -   <a href="#generate-training--and-test-data"
-        id="toc-generate-training--and-test-data">Generate Training- and Test
-        Data</a>
-    -   <a href="#generate-training-data-folds"
-        id="toc-generate-training-data-folds">Generate Training Data Folds</a>
--   <a href="#experiments" id="toc-experiments">Experiments</a>
-    -   <a href="#prepare-experiments" id="toc-prepare-experiments">Prepare
-        Experiments</a>
-    -   <a href="#hyperparameter-tuning"
-        id="toc-hyperparameter-tuning">Hyperparameter Tuning</a>
-        -   <a href="#grid-search" id="toc-grid-search">Grid Search</a>
-        -   <a href="#bayesian-optimization" id="toc-bayesian-optimization">Bayesian
-            Optimization</a>
-    -   <a href="#k-fold-cross-validation"
-        id="toc-k-fold-cross-validation">k-Fold Cross Validation</a>
-    -   <a href="#nested-cross-validation"
-        id="toc-nested-cross-validation">Nested Cross Validation</a>
-        -   <a href="#inner-grid-search" id="toc-inner-grid-search">Inner Grid
-            Search</a>
-        -   <a href="#inner-bayesian-optimization"
-            id="toc-inner-bayesian-optimization">Inner Bayesian Optimization</a>
-    -   <a href="#comparison-with-logistic-regression"
-        id="toc-comparison-with-logistic-regression">Comparison with Logistic
-        Regression</a>
-        -   <a href="#test-fold-equality" id="toc-test-fold-equality">Test Fold
-            Equality</a>
-        -   <a href="#predict-outcome-in-holdout-test-dataset"
-            id="toc-predict-outcome-in-holdout-test-dataset">Predict Outcome in
-            Holdout Test Dataset</a>
-        -   <a href="#evaluate-performance-on-holdout-test-dataset"
-            id="toc-evaluate-performance-on-holdout-test-dataset">Evaluate
-            Performance on Holdout Test Dataset</a>
+- [Preprocessing](#preprocessing)
+  - [Import and Prepare Data](#import-and-prepare-data)
+  - [General Configurarions](#general-configurarions)
+  - [Generate Training- and Test
+    Data](#generate-training--and-test-data)
+  - [Generate Training Data Folds](#generate-training-data-folds)
+- [Experiments](#experiments)
+  - [Prepare Experiments](#prepare-experiments)
+  - [Hyperparameter Tuning](#hyperparameter-tuning)
+    - [Grid Search](#grid-search)
+    - [Bayesian Optimization](#bayesian-optimization)
+  - [k-Fold Cross Validation](#k-fold-cross-validation)
+  - [Nested Cross Validation](#nested-cross-validation)
+    - [Inner Grid Search](#inner-grid-search)
+    - [Inner Bayesian Optimization](#inner-bayesian-optimization)
+  - [Comparison with Logistic
+    Regression](#comparison-with-logistic-regression)
+    - [Test Fold Equality](#test-fold-equality)
+    - [Predict Outcome in Holdout Test
+      Dataset](#predict-outcome-in-holdout-test-dataset)
+    - [Evaluate Performance on Holdout Test
+      Dataset](#evaluate-performance-on-holdout-test-dataset)
 
 ``` r
 library(mlexperiments)
@@ -192,17 +177,16 @@ tuner_results_grid <- tuner$execute(k = 3)
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [==============================================================>---------------------------] 7/10 ( 70%)
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [=======================================================================>------------------] 8/10 ( 80%)
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
+#> Parameter settings [=======================================================================================>----------] 9/10 ( 90%)
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
+#> Parameter settings [=================================================================================================] 10/10 (100%)                                                                                                                                    
 #>  Classification: using 'classification error rate' as optimization metric.
+
 head(tuner_results_grid)
 #>    setting_id metric_optim_mean minsplit   cp maxdepth method
 #> 1:          1         0.1860709        2 0.07       22  class
@@ -239,21 +223,15 @@ tuner$set_data(
 tuner_results_bayesian <- tuner$execute(k = 3)
 #> 
 #> Registering parallel backend using 4 cores.
+
 head(tuner_results_bayesian)
-#>    Epoch setting_id minsplit   cp maxdepth gpUtility acqOptimum inBounds Elapsed      Score metric_optim_mean errorMessage
-#> 1:     0          1        2 0.07       22        NA      FALSE     TRUE   0.076 -0.1860709         0.1860709           NA
-#> 2:     0          2       32 0.02       27        NA      FALSE     TRUE   0.077 -0.1860709         0.1860709           NA
-#> 3:     0          3       72 0.10        7        NA      FALSE     TRUE   0.077 -0.1860709         0.1860709           NA
-#> 4:     0          4       32 0.09       27        NA      FALSE     TRUE   0.074 -0.1860709         0.1860709           NA
-#> 5:     0          5       52 0.02       12        NA      FALSE     TRUE   0.037 -0.1860709         0.1860709           NA
-#> 6:     0          6        2 0.04        7        NA      FALSE     TRUE   0.036 -0.1860709         0.1860709           NA
-#>    method
-#> 1:  class
-#> 2:  class
-#> 3:  class
-#> 4:  class
-#> 5:  class
-#> 6:  class
+#>    Epoch setting_id minsplit   cp maxdepth gpUtility acqOptimum inBounds Elapsed      Score metric_optim_mean errorMessage method
+#> 1:     0          1        2 0.07       22        NA      FALSE     TRUE   0.044 -0.1860709         0.1860709           NA  class
+#> 2:     0          2       32 0.02       27        NA      FALSE     TRUE   0.044 -0.1860709         0.1860709           NA  class
+#> 3:     0          3       72 0.10        7        NA      FALSE     TRUE   0.044 -0.1860709         0.1860709           NA  class
+#> 4:     0          4       32 0.09       27        NA      FALSE     TRUE   0.044 -0.1860709         0.1860709           NA  class
+#> 5:     0          5       52 0.02       12        NA      FALSE     TRUE   0.020 -0.1860709         0.1860709           NA  class
+#> 6:     0          6        2 0.04        7        NA      FALSE     TRUE   0.021 -0.1860709         0.1860709           NA  class
 ```
 
 ## k-Fold Cross Validation
@@ -285,6 +263,7 @@ validator_results <- validator$execute()
 #> CV fold: Fold2
 #> 
 #> CV fold: Fold3
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1   0.8323638        2 0.07       22  class
@@ -340,14 +319,12 @@ validator_results <- validator$execute()
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [================================================================================>---------] 9/10 ( 90%)
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [======================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
@@ -367,12 +344,11 @@ validator_results <- validator$execute()
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [==========================================================================================================] 3/3 (100%)
+#>                                                                                                                                     
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
@@ -391,8 +367,8 @@ validator_results <- validator$execute()
 #> 
 #>  Classification: using 'classification error rate' as optimization metric.
 #> 
-#> Parameter settings [=========================================================================================] 10/10 (100%)                                                                                                                            
 #>  Classification: using 'classification error rate' as optimization metric.
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1   0.7496034       42 0.02        2  class
@@ -437,14 +413,15 @@ validator_results <- validator$execute()
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold2
-#> CV progress [================================================================>---------------------------------] 2/3 ( 67%)
+#> CV progress [======================================================================>-----------------------------------] 2/3 ( 67%)
 #> 
 #> Registering parallel backend using 4 cores.
 #> 
 #> CV fold: Fold3
-#> CV progress [==================================================================================================] 3/3 (100%)
-#>                                                                                                                             
+#> CV progress [==========================================================================================================] 3/3 (100%)
+#>                                                                                                                                     
 #> Registering parallel backend using 4 cores.
+
 head(validator_results)
 #>     fold performance minsplit   cp maxdepth method
 #> 1: Fold1   0.7496034       42 0.02        2  class
@@ -486,6 +463,7 @@ validator_glm_results <- validator_glm$execute()
 #> 
 #> CV fold: Fold3
 #> Parameter 'ncores' is ignored for learner 'LearnerGlm'.
+
 head(validator_glm_results)
 #>     fold performance
 #> 1: Fold1   0.8746695
@@ -546,13 +524,19 @@ final_results <- rbind(
 ```
 
 ``` r
-ggpubr::ggdotchart(
+p <- ggpubr::ggdotchart(
   data = final_results,
   x = "algorithm",
   y = "auc",
   color = "model",
   rotate = TRUE
 )
+p
 ```
 
-![](mlexperiments_rpart_binary_files/figure-gfm/unnamed-chunk-17-1.png)<!-- -->
+<figure>
+<img
+src="https://raw.githubusercontent.com/kapsner/mlexperiments/main/vignettes/rpart_chart_bin.png"
+alt="Model Comparison" />
+<figcaption aria-hidden="true">Model Comparison</figcaption>
+</figure>
