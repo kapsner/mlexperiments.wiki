@@ -1,27 +1,8 @@
-- [Preprocessing](#preprocessing)
-  - [Import and Prepare Data](#import-and-prepare-data)
-  - [General Configurarions](#general-configurarions)
-  - [Generate Training- and Test
-    Data](#generate-training--and-test-data)
-  - [Generate Training Data Folds](#generate-training-data-folds)
-- [Experiments](#experiments)
-  - [Prepare Experiments](#prepare-experiments)
-  - [Hyperparameter Tuning](#hyperparameter-tuning)
-    - [Grid Search](#grid-search)
-    - [Bayesian Optimization](#bayesian-optimization)
-  - [k-Fold Cross Validation](#k-fold-cross-validation)
-  - [Nested Cross Validation](#nested-cross-validation)
-    - [Inner Grid Search](#inner-grid-search)
-    - [Inner Bayesian Optimization](#inner-bayesian-optimization)
-  - [Comparison with Linear
-    Regression](#comparison-with-linear-regression)
-    - [Test Fold Equality](#test-fold-equality)
-    - [Predict Outcome in Holdout Test
-      Dataset](#predict-outcome-in-holdout-test-dataset)
-    - [Evaluate Performance on Holdout Test
-      Dataset](#evaluate-performance-on-holdout-test-dataset)
+# rpart: Regression
+
 
 ``` r
+# nolint start
 library(mlexperiments)
 ```
 
@@ -45,7 +26,7 @@ target_col <- "medv"
 cat_vars <- "chas"
 ```
 
-## General Configurarions
+## General Configurations
 
 ``` r
 seed <- 123
@@ -111,7 +92,7 @@ learner_args <- list(method = "anova")
 # required for mlexperiments::MLCrossValidation and
 # mlexperiments::MLNestedCV
 predict_args <- list(type = "vector")
-performance_metric <- metric("mse")
+performance_metric <- metric("MSE")
 performance_metric_args <- NULL
 return_models <- FALSE
 
@@ -497,12 +478,14 @@ mlexperiments::validate_fold_equality(
 ``` r
 preds_rpart <- mlexperiments::predictions(
   object = validator,
-  newdata = test_x
+  newdata = test_x,
+  cat_vars = cat_vars
 )
 
 preds_lm <- mlexperiments::predictions(
   object = validator_lm,
-  newdata = test_x
+  newdata = test_x,
+  cat_vars = cat_vars
 )
 ```
 
@@ -533,14 +516,14 @@ final_results <- rbind(
 ```
 
 ``` r
-p <- ggpubr::ggdotchart(
-  data = final_results,
-  x = "algorithm",
-  y = "mse",
-  color = "model",
-  rotate = TRUE
-)
-p
+# p <- ggpubr::ggdotchart(
+#   data = final_results,
+#   x = "algorithm",
+#   y = "mse",
+#   color = "model",
+#   rotate = TRUE
+# )
+# p
 ```
 
 <figure>

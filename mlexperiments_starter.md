@@ -1,37 +1,24 @@
-- [General Overview](#general-overview)
-- [Steps to Prepare an Algorithm for Use with
-  `mlexperiments`](#steps-to-prepare-an-algorithm-for-use-with-mlexperiments)
-  - [The `fit` Method](#the-fit-method)
-  - [The `predict` Method](#the-predict-method)
-  - [The `cross_validation` Method](#the-cross_validation-method)
-  - [The `bayesian_scoring_function`
-    Method](#the-bayesian_scoring_function-method)
-  - [Finally, Create an R6 Class for the
-    Learner](#finally-create-an-r6-class-for-the-learner)
-- [Examples](#examples)
-  - [Preparations](#preparations)
-  - [Hyperparameter Tuning](#hyperparameter-tuning)
-  - [Cross-Validation](#cross-validation)
-  - [Nested Cross-Validation](#nested-cross-validation)
+# mlexperiments: Getting Started
+
 
 The goal of the package `mlexperiments` is to provide an extensible
 framework for reproducible machine learning experiments, namely:
 
-- Hyperparameter tuning: with the R6 class
-  `mlexperiments::MLTuneParameters`, to optimize the hyperparameters in
-  a k-fold cross-validation with one of the two strategies
-  - Grid search
-  - Bayesian optimization (using the
-    [`ParBayesianOptimization`](https://github.com/AnotherSamWilson/ParBayesianOptimization)
-    R package)
-- K-fold Cross-validation (CV): with the R6 class
-  `mlexperiments::MLCrossValidation`, to validate one hyperparameter
-  setting
-- Nested k-fold cross validation: with the R6 class
-  `mlexperiments::MLNestedCV`, which basically combines the two
-  experiments above to perform a hyperparameter optimization on an inner
-  CV loop, and to validate the best hyperparameter setting on an outer
-  CV loop
+-   Hyperparameter tuning: with the R6 class
+    `mlexperiments::MLTuneParameters`, to optimize the hyperparameters
+    in a k-fold cross-validation with one of the two strategies
+    -   Grid search
+    -   Bayesian optimization (using the
+        [`ParBayesianOptimization`](https://github.com/AnotherSamWilson/ParBayesianOptimization)
+        R package)
+-   K-fold Cross-validation (CV): with the R6 class
+    `mlexperiments::MLCrossValidation`, to validate one hyperparameter
+    setting
+-   Nested k-fold cross validation: with the R6 class
+    `mlexperiments::MLNestedCV`, which basically combines the two
+    experiments above to perform a hyperparameter optimization on an
+    inner CV loop, and to validate the best hyperparameter setting on an
+    outer CV loop
 
 The package provides a minimal shell for these experiments, and - with
 few adjustments - users can prepare different learner algorithms so that
@@ -44,24 +31,24 @@ new learner.
 
 In general, the learner class exposes 4 methods that can be defined:
 
-- `$fit` A wrapper around the private function `fun_fit`, which needs to
-  be defined for every learner. The return value of this function is the
-  fitted model.
-- `$predict` A wrapper around the private function `fun_predict`, which
-  needs to be defined for every learner. The function must accept the
-  three arguments `model`, `newdata`, and `ncores` and is a wrapper
-  around the respective learner’s predict-function. In order to allow
-  the passing of further arguments, the ellipsis (`...`) can be used.
-  The function should return the prediction results.
-- `$cross_validation` A wrapper around the private function
-  `fun_optim_cv`, which needs to be defined when hyperparameters should
-  be optimized with a grid search (required for use with
-  `mlexperiments::MLTuneParameters`, and `mlexperiments::MLNestedCV`).
-- `$bayesian_scoring_function` A wrapper around the private function
-  `fun_bayesian_scoring_function`, which needs to be defined when
-  hyperparameters should be optimized with a Bayesian process (required
-  for use with `mlexperiments::MLTuneParameters`, and
-  `mlexperiments::MLNestedCV`).
+-   `$fit` A wrapper around the private function `fun_fit`, which needs
+    to be defined for every learner. The return value of this function
+    is the fitted model.
+-   `$predict` A wrapper around the private function `fun_predict`,
+    which needs to be defined for every learner. The function must
+    accept the three arguments `model`, `newdata`, and `ncores` and is a
+    wrapper around the respective learner’s predict-function. In order
+    to allow the passing of further arguments, the ellipsis (`...`) can
+    be used. The function should return the prediction results.
+-   `$cross_validation` A wrapper around the private function
+    `fun_optim_cv`, which needs to be defined when hyperparameters
+    should be optimized with a grid search (required for use with
+    `mlexperiments::MLTuneParameters`, and `mlexperiments::MLNestedCV`).
+-   `$bayesian_scoring_function` A wrapper around the private function
+    `fun_bayesian_scoring_function`, which needs to be defined when
+    hyperparameters should be optimized with a Bayesian process
+    (required for use with `mlexperiments::MLTuneParameters`, and
+    `mlexperiments::MLNestedCV`).
 
 In the following, we will go through the steps to prepare the algorithm
 ‘`class::knn()`’ to be used with `mlexperiments` (the same code is also
@@ -162,8 +149,8 @@ knn_optimization <- function(x, y, params, fold_list, ncores, seed) {
     )
     set.seed(seed)
     cvfit <- do.call(knn_fit, args)
-    # optimize error rate
-    FUN <- metric("ce") # nolint
+    # optimize mean misclassification error
+    FUN <- metric("MMAC") # nolint
     err <- FUN(predictions = knn_predict(
       model = cvfit,
       newdata = kdry::mlh_subset(x, -train_idx),
@@ -270,14 +257,69 @@ in an R6 learner that inherits from `mlexperiments::MLLearnerBase`.
 
 The placeholders are:
 
-| Name                                    | Type     | Description                                                                                                                                                                                                                                                                                                                                                                                                   |
-|-----------------------------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `private$fun_fit`                       | function | A function to fit a model of the respective algorithm. The function must return the fitted model.                                                                                                                                                                                                                                                                                                             |
-| `private$fun_predict`                   | function | A function to predict the outcome in new data. The returned value of the `predict` method should be a vector with the predictions.                                                                                                                                                                                                                                                                            |
-| `private$fun_optim_cv`                  | function | A function to perform a k-fold cross-validation for one hyperparameter setting. The function must return a named list with at least one item called `metric_optim_mean`, which contains the cross validated error metric.                                                                                                                                                                                     |
-| `private$fun_bayesian_scoring_function` | function | A function that is defined according to the requirements of the [`ParBayesianOptimization`](https://cran.r-project.org/package=ParBayesianOptimization) R package. It must return a named list that contains the optimization metric as the item `Score`.                                                                                                                                                     |
-| `self$environment`                      | field    | The environment, where to search for the objects that need to be exported to a parallel cluster (required for Bayesian optimization). When the R6 learner is part of an R package, you can write the name of the R package here. Otherwise, `-1L` (the global environment) might be suitable as long as all objects that are defined in the field `cluster_export` are available from the global environment. |
-| `self$cluster_export`                   | field    | A character vector with the names of objects that need to be exported to each node of a parallel cluster when performing a Bayesian optimization.                                                                                                                                                                                                                                                             |
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>private$fun_fit</code></td>
+<td>function</td>
+<td>A function to fit a model of the respective algorithm. The function
+must return the fitted model.</td>
+</tr>
+<tr class="even">
+<td><code>private$fun_predict</code></td>
+<td>function</td>
+<td>A function to predict the outcome in new data. The returned value of
+the <code>predict</code> method should be a vector with the
+predictions.</td>
+</tr>
+<tr class="odd">
+<td><code>private$fun_optim_cv</code></td>
+<td>function</td>
+<td>A function to perform a k-fold cross-validation for one
+hyperparameter setting. The function must return a named list with at
+least one item called <code>metric_optim_mean</code>, which contains the
+cross validated error metric.</td>
+</tr>
+<tr class="even">
+<td><code>private$fun_bayesian_scoring_function</code></td>
+<td>function</td>
+<td>A function that is defined according to the requirements of the <a
+href="https://cran.r-project.org/package=ParBayesianOptimization"><code>ParBayesianOptimization</code></a>
+R package. It must return a named list that contains the optimization
+metric as the item <code>Score</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>self$environment</code></td>
+<td>field</td>
+<td>The environment, where to search for the objects that need to be
+exported to a parallel cluster (required for Bayesian optimization).
+When the R6 learner is part of an R package, you can write the name of
+the R package here. Otherwise, <code>-1L</code> (the global environment)
+might be suitable as long as all objects that are defined in the field
+<code>cluster_export</code> are available from the global
+environment.</td>
+</tr>
+<tr class="even">
+<td><code>self$cluster_export</code></td>
+<td>field</td>
+<td>A character vector with the names of objects that need to be
+exported to each node of a parallel cluster when performing a Bayesian
+optimization.</td>
+</tr>
+</tbody>
+</table>
 
 These assignments should be done in the `initialize()` function. The
 following code example shows the assignment of the previously created
@@ -317,8 +359,8 @@ LearnerKnn <- R6::R6Class( # nolint
 
 Please note that `metric_optimization_higher_better` is defaulted to
 `FALSE` here when initializing the super-class. This is because of
-choosing the error rate as the optimization metric
-(`FUN <- metric("ce")`) when defining the `cross_validation`-function
+choosing the mean misclassification error as the optimization metric
+(`FUN <- metric("MMCE")`) when defining the `cross_validation`-function
 above.
 
 ## Examples
@@ -530,7 +572,7 @@ best_grid_result
 knn_cv$learner_args <- best_grid_result[-1]
 
 knn_cv$predict_args <- list(type = "response")
-knn_cv$performance_metric <- metric("bacc")
+knn_cv$performance_metric <- metric("ACC")
 knn_cv$return_models <- TRUE
 
 # set data
@@ -552,9 +594,9 @@ results <- knn_cv$execute()
 
 head(results)
 #>     fold performance  k l
-#> 1: Fold1   0.8912781 68 0
-#> 2: Fold2   0.8832388 68 0
-#> 3: Fold3   0.8657147 68 0
+#> 1: Fold1   0.8926554 68 0
+#> 2: Fold2   0.8747646 68 0
+#> 3: Fold3   0.8596987 68 0
 ```
 
 ### Nested Cross-Validation
@@ -590,7 +632,7 @@ knn_cv_nested_bayesian$split_type <- "stratified"
 knn_cv_nested_bayesian$optim_args <- optim_args
 
 knn_cv_nested_bayesian$predict_args <- list(type = "response")
-knn_cv_nested_bayesian$performance_metric <- metric("bacc")
+knn_cv_nested_bayesian$performance_metric <- metric("ACC")
 
 # set data
 knn_cv_nested_bayesian$set_data(
@@ -616,9 +658,9 @@ results <- knn_cv_nested_bayesian$execute()
 
 head(results)
 #>     fold performance  k l
-#> 1: Fold1   0.8912781 68 0
-#> 2: Fold2   0.8832388 68 0
-#> 3: Fold3   0.8657147 68 0
+#> 1: Fold1   0.8926554 68 0
+#> 2: Fold2   0.8747646 68 0
+#> 3: Fold3   0.8596987 68 0
 ```
 
 #### Inner Grid Search
@@ -637,7 +679,7 @@ knn_cv_nested_grid$parameter_grid <- param_list_knn
 knn_cv_nested_grid$split_type <- "stratified"
 
 knn_cv_nested_grid$predict_args <- list(type = "response")
-knn_cv_nested_grid$performance_metric <- metric("bacc")
+knn_cv_nested_grid$performance_metric <- metric("ACC")
 
 # set data
 knn_cv_nested_grid$set_data(
@@ -682,7 +724,7 @@ results <- knn_cv_nested_grid$execute()
 
 head(results)
 #>     fold performance  k l
-#> 1: Fold1   0.8959736 52 0
-#> 2: Fold2   0.8832388 68 0
-#> 3: Fold3   0.8657147 68 0
+#> 1: Fold1   0.8945386 52 0
+#> 2: Fold2   0.8747646 68 0
+#> 3: Fold3   0.8596987 68 0
 ```

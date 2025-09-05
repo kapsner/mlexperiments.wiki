@@ -1,20 +1,8 @@
-- [Preprocessing](#preprocessing)
-  - [Import and Prepare Data](#import-and-prepare-data)
-  - [General Configurarions](#general-configurarions)
-  - [Generate Training- and Test
-    Data](#generate-training--and-test-data)
-  - [Generate Training Data Folds](#generate-training-data-folds)
-- [Experiments](#experiments)
-  - [Prepare Experiments](#prepare-experiments)
-  - [Hyperparameter Tuning](#hyperparameter-tuning)
-    - [Grid Search](#grid-search)
-    - [Bayesian Optimization](#bayesian-optimization)
-  - [k-Fold Cross Validation](#k-fold-cross-validation)
-  - [Nested Cross Validation](#nested-cross-validation)
-    - [Inner Grid Search](#inner-grid-search)
-    - [Inner Bayesian Optimization](#inner-bayesian-optimization)
+# KNN: Multiclass Classification
+
 
 ``` r
+# nolint start
 library(mlexperiments)
 ```
 
@@ -36,7 +24,7 @@ feature_cols <- colnames(dataset)[1:180]
 target_col <- "Class"
 ```
 
-## General Configurarions
+## General Configurations
 
 ``` r
 seed <- 123
@@ -108,7 +96,7 @@ learner_args <- list(
 # required for mlexperiments::MLCrossValidation and
 # mlexperiments::MLNestedCV
 predict_args <- list(type = "response")
-performance_metric <- metric("bacc")
+performance_metric <- metric("ACC")
 performance_metric_args <- NULL
 return_models <- FALSE
 
@@ -246,8 +234,8 @@ validator_results <- validator$execute()
 
 head(validator_results)
 #>     fold performance  k l use.all
-#> 1: Fold1   0.8931022 58 2   FALSE
-#> 2: Fold2   0.8445084 58 2   FALSE
+#> 1: Fold1   0.8911290 58 2   FALSE
+#> 2: Fold2   0.8448043 58 2   FALSE
 #> 3: Fold3   0.9010913 58 2   FALSE
 ```
 
@@ -319,9 +307,9 @@ validator_results <- validator$execute()
 
 head(validator_results)
 #>     fold performance  k l use.all
-#> 1: Fold1   0.8863818 64 2   FALSE
-#> 2: Fold2   0.8396360 64 2   FALSE
-#> 3: Fold3   0.9000926 64 2   FALSE
+#> 1: Fold1   0.8884409 64 2   FALSE
+#> 2: Fold2   0.8434548 64 2   FALSE
+#> 3: Fold3   0.8911290 64 2   FALSE
 ```
 
 ### Inner Bayesian Optimization
@@ -371,7 +359,7 @@ validator_results <- validator$execute()
 
 head(validator_results)
 #>     fold performance  k l use.all
-#> 1: Fold1   0.8702444 28 2   FALSE
-#> 2: Fold2   0.8396360 64 2   FALSE
-#> 3: Fold3   0.9010913 58 2   FALSE
+#> 1: Fold1   0.8602151 28 2   FALSE
+#> 2: Fold2   0.8434548 64 2   FALSE
+#> 3: Fold3   0.8911290 58 2   FALSE
 ```
